@@ -17,7 +17,7 @@ export default function Home() {
         </button>
       </div>
 
-      <Canvas camera={{ position: [8, 3, 12], fov: 45 }} shadows gl={{ antialias: true, alpha: true }}>
+      <Canvas camera={{ position: [0, 0, 10], fov: 45 }} shadows gl={{ antialias: true, alpha: true }}>
         <ScrollControls pages={6} damping={0.15}>
           <Suspense
             fallback={
@@ -44,18 +44,18 @@ export default function Home() {
 
             <Environment preset="studio" />
 
-            <CameraModel color="#1a1a1a" isAnimating={false} position={[0, -0.5, 0]} />
+            <CameraModel color="#1a1a1a" isAnimating={false} position={[4, -1, -1]} />
 
             <ContactShadows position={[0, -3, 0]} opacity={0.3} scale={25} blur={2} far={8} color="#000000" />
 
             <OrbitControls
               enablePan={false}
               enableZoom={false}
-              minDistance={6}
-              maxDistance={25}
-              minPolarAngle={Math.PI / 8}
-              maxPolarAngle={Math.PI - Math.PI / 8}
-              target={[0, 0, 0]}
+              minDistance={8}
+              maxDistance={15}
+              minPolarAngle={Math.PI / 6}
+              maxPolarAngle={Math.PI - Math.PI / 6}
+              target={[4, -1, -1]}
             />
           </Suspense>
 

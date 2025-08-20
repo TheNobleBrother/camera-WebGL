@@ -60,33 +60,53 @@ export function CameraModel({ color, isAnimating, position }: CameraModelProps) 
   useFrame((state) => {
     if (groupRef.current) {
       const scrollOffset = scroll.offset
+      
+      // Calculate which section we're in (6 sections total)
+      const section = Math.floor(scrollOffset * 6)
+      const sectionProgress = (scrollOffset * 6) % 1
+      
+      // Smooth rotation based on scroll section
+      const targetRotationY = section * (Math.PI / 3) + sectionProgress * (Math.PI / 3)
+      groupRef.current.rotation.y = targetRotationY
+      
+      // Subtle tilt based on scroll progress
+      groupRef.current.rotation.x = Math.sin(scrollOffset * Math.PI * 2) * 0.2
+      
+      // Position the camera to align with text sections
+      const baseX = 6 // Move camera to the right side
+      const baseY = -1 // Lower the camera
+      const baseZ = -1
+      
+      // Smooth position transitions between sections
+      groupRef.current.position.x = baseX + Math.sin(scrollOffset * Math.PI) * 0.2
+      groupRef.current.position.y = baseY + Math.sin(scrollOffset * Math.PI * 2) * 0.1
+      groupRef.current.position.z = baseZ
 
-      groupRef.current.rotation.y = scrollOffset * Math.PI * 4 // More rotation range
-      groupRef.current.rotation.x = Math.sin(scrollOffset * Math.PI) * 0.3
-
-      if (!isAnimating) {
-        groupRef.current.position.y = position[1] + Math.sin(state.clock.elapsedTime * 0.5) * 0.1
-        groupRef.current.rotation.z = Math.sin(state.clock.elapsedTime * 0.3) * 0.02
+      // Gentle floating animation when not scrolling
+      if (!isAnimating && Math.abs(scrollOffset - 0) < 0.01) {
+        groupRef.current.position.y += Math.sin(state.clock.elapsedTime * 0.5) * 0.05
+        groupRef.current.rotation.z = Math.sin(state.clock.elapsedTime * 0.3) * 0.01
       }
     }
   })
 
-  const getVisibleFeatures = () => {
-    const scrollOffset = scroll.offset
-    const featuresPerSection = 1 / cameraFeatures.length
+  // const getVisibleFeatures = () => {
+  //   const scrollOffset = scroll.offset
+  //   const featuresPerSection = 1 / cameraFeatures.length
 
-    return cameraFeatures.filter((_, index) => {
-      const featureStart = index * featuresPerSection
-      const featureEnd = (index + 1) * featuresPerSection
-      return scrollOffset >= featureStart && scrollOffset <= featureEnd + 0.1
-    })
-  }
+  //   return cameraFeatures.filter((_, index) => {
+  //     const featureStart = index * featuresPerSection
+  //     const featureEnd = (index + 1) * featuresPerSection
+  //     return scrollOffset >= featureStart && scrollOffset <= featureEnd + 0.1
+  //   })
+  // }
 
   return (
     <group ref={groupRef} position={position}>
       <primitive
         object={scene.clone()}
         scale={[2, 2, 2]}
+        rotation={[0, Math.PI - Math.PI / 6, 0]}
         onPointerEnter={() => setHoveredPart("camera")}
         onPointerLeave={() => setHoveredPart(null)}
       />
